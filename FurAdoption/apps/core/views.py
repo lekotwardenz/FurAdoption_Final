@@ -9,6 +9,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from supabase import create_client
+from django.db.models import Q
 from apps.authentication.forms import ProfileEditForm
 from apps.authentication.models import (
     Animal,
@@ -105,12 +106,26 @@ def add_comment(request, post_id):
     return JsonResponse({'success': False, 'message': 'Invalid request method.'})
 
 
+
 def home_view(request):
+    query = request.GET.get('q', '').strip()
+
     posts = (
         Post.objects.select_related('user__profile')
-        .prefetch_related('photos', 'likes', 'comments__user__profile')
+        .prefetch_related('photos', 'likes', 'comments__user__profile', 'tagged_animals')
         .order_by('-created_at')
     )
+
+    if query:
+        posts = posts.filter(
+            Q(caption__icontains=query) |
+            Q(post_type__icontains=query) |
+            Q(user__username__icontains=query) |
+            Q(user__profile__full_name__icontains=query) |
+            Q(tagged_animals__name__icontains=query) |
+            Q(tagged_animals__species__icontains=query) |
+            Q(tagged_animals__breed__icontains=query)
+        ).distinct()
 
     liked_post_ids = []
     if request.user.is_authenticated:
@@ -120,7 +135,8 @@ def home_view(request):
 
     return render(request, 'core/home.html', {
         'posts': posts,
-        'liked_post_ids': liked_post_ids
+        'liked_post_ids': liked_post_ids,
+        'search_query': query,
     })
 
 

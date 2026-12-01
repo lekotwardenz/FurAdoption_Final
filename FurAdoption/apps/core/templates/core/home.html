@@ -16,10 +16,21 @@
                 <img src="{% static 'images/logo.png' %}" alt="Logo" class="logo-img">
             </div>
             
-            <div class="search-container">
+            <form method="GET" action="{% url 'home' %}" class="search-container">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" placeholder="Looking for something?">
-            </div>
+                <input 
+                    type="text" 
+                    name="q" 
+                    value="{{ search_query|default:'' }}" 
+                    placeholder="Search posts, species, breeds, or users..." 
+                    style="border: none; background: transparent; outline: none; margin-left: 10px; width: 100%; font-size: 14px; color: #333;"
+                >
+                {% if search_query %}
+                <a href="{% url 'home' %}" title="Clear search" style="color: #888; text-decoration: none; margin-left: 6px;">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+                {% endif %}
+            </form>
         </div>
 
         <div class="navbar-right">
