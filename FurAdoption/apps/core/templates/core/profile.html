@@ -25,6 +25,8 @@
                         type="text" 
                         id="navbarSearchInput"
                         name="q" 
+                        data-search-url="{% url 'search_users' %}"
+                        value="{{ search_query|default:'' }}" 
                         placeholder="Search posts or @username..." 
                         autocomplete="off"
                         style="border: none; background: transparent; outline: none; margin-left: 10px; width: 100%; font-size: 14px; color: #333;"

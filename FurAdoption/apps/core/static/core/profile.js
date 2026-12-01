@@ -398,6 +398,8 @@ document.addEventListener('DOMContentLoaded', () => {
         navbarSearchInput.addEventListener('input', () => {
             const val = navbarSearchInput.value.trim();
             clearTimeout(searchDebounceTimer);
+            const searchUrl = navbarSearchInput.dataset.searchUrl || '/search-users/';
+            fetch(`${searchUrl}?q=${encodeURIComponent(val)}`)
 
             if (!val.startsWith('@') || val.length < 2) {
                 userSearchDropdown.classList.remove('show');

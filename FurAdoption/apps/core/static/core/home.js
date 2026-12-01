@@ -524,6 +524,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (navbarSearchInput && userSearchDropdown) {
         navbarSearchInput.addEventListener('input', () => {
             const val = navbarSearchInput.value.trim();
+            const searchUrl = navbarSearchInput.dataset.searchUrl || '/search-users/';
+            fetch(`${searchUrl}?q=${encodeURIComponent(val)}`)
             clearTimeout(searchDebounceTimer);
 
             if (!val.startsWith('@') || val.length < 2) {
@@ -565,4 +567,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    
 });
