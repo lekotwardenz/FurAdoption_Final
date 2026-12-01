@@ -1,11 +1,12 @@
 /* Profile Page Specific Styles */
+/* Profile Page Specific Styles */
 body {
-    background-color: #f9fafb;
     overflow-x: hidden; /* Prevents horizontal scrolling from full-width elements */
 }
 
-/* Page container */
 .profile-main {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;

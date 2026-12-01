@@ -6,6 +6,7 @@
 }
 
 body {
+    position: relative;
     background: linear-gradient(135deg, #4ade80 0%, #2dd4bf 50%, #06b6d4 100%);
     min-height: 100vh;
     display: flex;
@@ -13,6 +14,26 @@ body {
     color: #333;
 }
 
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("../icons/petpattern.svg");
+    background-size: 1920px 1080px;
+    background-position: top center;
+    background-repeat: repeat;
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Keeps your header, card, and footer clickable and above the pattern */
+.top-header,
+.form-container,
+.page-footer {
+    position: relative;
+    z-index: 1;
+}
 /* Header Styling */
 /* --- UNIFORM HEADER STYLING FOR BOTH PAGES --- */
 .top-header {

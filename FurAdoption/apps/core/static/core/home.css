@@ -6,10 +6,32 @@
 }
 
 body {
+    position: relative;
     /* Soft green to cyan gradient */
     background: linear-gradient(135deg, #a8f0c6 0%, #8be8cd 50%, #7ee3d9 100%);
     min-height: 200vh;
     color: #333;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("../icons/petpattern.svg");
+    background-size: 1920px 1080px;
+    background-position: top center;
+    background-repeat: repeat;
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.main-content {
+    position: relative;
+    z-index: 1;
+    padding-top: 100px;
+    padding-left: 20px;
+    padding-right: 20px;
 }
 
 /* --- FIXED NAVIGATION BAR --- */
