@@ -12,18 +12,30 @@
 <body>
     <!-- Navbar -->
     <nav class="navbar">
-        <div class="navbar-left" style="display: flex; align-items: center; gap: 20px; width: 100%;">
+        <div class="navbar-left" style="display: flex; align-items: center; gap: 20px; flex: 1;">
             <div class="logo-container">
                 <a href="{% url 'home' %}">
                     <img src="{% static 'images/logo.png' %}" alt="Logo" class="logo-img">
                 </a>
             </div>
-            <div class="search-container">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" placeholder="Looking for something?" style="border: none; background: transparent; outline: none; margin-left: 10px; width: 100%; font-size: 14px; color: #333;">
+            <div class="search-wrapper">
+                <form method="GET" action="{% url 'home' %}" class="search-container">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input 
+                        type="text" 
+                        id="navbarSearchInput"
+                        name="q" 
+                        placeholder="Search posts or @username..." 
+                        autocomplete="off"
+                        style="border: none; background: transparent; outline: none; margin-left: 10px; width: 100%; font-size: 14px; color: #333;"
+                    >
+                </form>
+                <div class="user-search-dropdown" id="userSearchDropdown"></div>
             </div>
         </div>
+
         <div class="navbar-right">
+            {% if request.user.is_authenticated %}
             <div class="notif-dropdown-wrapper" id="notifDropdownTrigger">
                 <div class="nav-icon" style="position: relative;">
                     <i class="fa-regular fa-bell"></i>
@@ -41,6 +53,42 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Logged-in User Profile Dropdown -->
+            <div class="profile-dropdown-wrapper" id="profileDropdownTrigger">
+                <div class="profile-container">
+                    {% if request.user.profile %}
+                        <img src="{{ request.user.profile.avatar_url }}" alt="Profile" class="profile-img">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ request.user.username }}&background=random&color=fff&size=150" alt="Profile" class="profile-img">
+                    {% endif %}
+                </div>
+
+                <div class="profile-dropdown-menu" id="profileDropdownMenu">
+                    <div class="dropdown-header">
+                        <span class="dropdown-username">@{{ request.user.username }}</span>
+                        <span class="dropdown-email">{{ request.user.email }}</span>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="{% url 'profile' request.user.username %}" class="dropdown-item">
+                        <i class="fa-solid fa-user"></i> My Profile
+                    </a>
+                    <a href="{% url 'profile' request.user.username %}?tab=inventory" class="dropdown-item">
+                        <i class="fa-solid fa-paw"></i> My Inventory
+                    </a>
+                    <a href="{% url 'edit_profile' %}" class="dropdown-item">
+                        <i class="fa-solid fa-gear"></i> Edit Profile
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item dropdown-logout-btn">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </nav>
 
@@ -82,7 +130,7 @@
         <!-- Tab Content Area -->
         <div class="profile-content-area">
 
-            <!-- TAB 1: USER POSTS (Same post frame design as home.html) -->
+            <!-- TAB 1: USER POSTS -->
             <div class="tab-pane active" id="user-posts">
                 <div class="feed-container" style="margin-top: 0;">
                     {% for post in posts %}
@@ -104,7 +152,7 @@
                                     {% if post.post_type == 'Rescue' %}Open for Adoption{% else %}Willing to adopt{% endif %}
                                 </div>
 
-                                {% if request.user == post.user %}
+                                {% if is_own_profile and request.user == post.user %}
                                 <button type="button" class="delete-post-btn" data-post-id="{{ post.id }}" title="Delete post" aria-label="Delete post">
                                     <i class="fa-regular fa-trash-can"></i>
                                 </button>
@@ -141,10 +189,12 @@
                             <div class="comment-list" id="comment-list-{{ post.id }}">
                                 {% for comment in post.comments.all %}
                                 <div class="comment-item">
-                                    <img src="{{ comment.user.profile.avatar_url }}" alt="Profile" class="comment-profile-img">
+                                    <a href="{% url 'profile' comment.user.username %}">
+                                        <img src="{{ comment.user.profile.avatar_url }}" alt="Profile" class="comment-profile-img">
+                                    </a>
                                     <div class="comment-content">
                                         <div class="comment-header">
-                                            <span class="comment-author">{{ comment.user.username }}</span>
+                                            <a href="{% url 'profile' comment.user.username %}" class="comment-author" style="text-decoration: none;">{{ comment.user.username }}</a>
                                             <span class="comment-date">{{ comment.created_at|date:"F j, Y" }}</span>
                                         </div>
                                         <p class="comment-text">{{ comment.content }}</p>
@@ -181,7 +231,7 @@
                                         {{ user_inventory.shelter_name }}
                                     </h3>
                                     <p style="font-size: 13px; color: #888; margin-top: 4px;">
-                                        Manage rescued animals and track their adoption status.
+                                        {% if is_own_profile %}Manage rescued animals and track their adoption status.{% else %}Animals under @{{ profile_user.username }}'s care.{% endif %}
                                     </p>
                                 </div>
                                 {% if is_own_profile %}

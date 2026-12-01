@@ -117,15 +117,20 @@ def home_view(request):
     )
 
     if query:
-        posts = posts.filter(
-            Q(caption__icontains=query) |
-            Q(post_type__icontains=query) |
-            Q(user__username__icontains=query) |
-            Q(user__profile__full_name__icontains=query) |
-            Q(tagged_animals__name__icontains=query) |
-            Q(tagged_animals__species__icontains=query) |
-            Q(tagged_animals__breed__icontains=query)
-        ).distinct()
+        if query.startswith('@'):
+            username_prefix = query[1:].strip()
+            if username_prefix:
+                posts = posts.filter(user__username__istartswith=username_prefix)
+        else:
+            posts = posts.filter(
+                Q(caption__icontains=query) |
+                Q(post_type__icontains=query) |
+                Q(user__username__icontains=query) |
+                Q(user__profile__full_name__icontains=query) |
+                Q(tagged_animals__name__icontains=query) |
+                Q(tagged_animals__species__icontains=query) |
+                Q(tagged_animals__breed__icontains=query)
+            ).distinct()
 
     liked_post_ids = []
     if request.user.is_authenticated:
@@ -373,3 +378,34 @@ def mark_notifications_read(request):
         Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
         return JsonResponse({'success': True, 'unread_count': 0})
     return JsonResponse({'success': False, 'message': 'Invalid request method.'}, status=405)
+
+def search_users(request):
+    raw_query = request.GET.get('q', '').strip()
+    prefix = raw_query[1:].strip() if raw_query.startswith('@') else raw_query
+
+    if not prefix:
+        return JsonResponse({'success': True, 'users': []})
+
+    matched_users = (
+        User.objects.filter(username__istartswith=prefix)
+        .select_related('profile')
+        .order_by('username')[:5]
+    )
+
+    results = []
+    for u in matched_users:
+        full_name = ''
+        try:
+            if u.profile and u.profile.full_name:
+                full_name = u.profile.full_name
+        except ObjectDoesNotExist:
+            pass
+
+        results.append({
+            'username': u.username,
+            'full_name': full_name,
+            'avatar_url': Profile.get_user_avatar(u),
+            'profile_url': f"/profile/{u.username}/",
+        })
+
+    return JsonResponse({'success': True, 'users': results})

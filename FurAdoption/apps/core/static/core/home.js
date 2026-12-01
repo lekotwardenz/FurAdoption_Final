@@ -14,6 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const emojiPickerMenu = document.getElementById('emojiPickerMenu');
     const emojiItems = document.querySelectorAll('.emoji-item');
 
+    // --- @USERNAME LIVE SEARCH AUTOCOMPLETE (MAX 5) ---
+    const navbarSearchInput = document.getElementById('navbarSearchInput');
+    const userSearchDropdown = document.getElementById('userSearchDropdown');
+    let searchDebounceTimer = null;
+
     let selectedFiles = [];
     const MAX_IMAGES = 10;
 
@@ -513,6 +518,51 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 }
             });
+        });
+    }
+
+    if (navbarSearchInput && userSearchDropdown) {
+        navbarSearchInput.addEventListener('input', () => {
+            const val = navbarSearchInput.value.trim();
+            clearTimeout(searchDebounceTimer);
+
+            if (!val.startsWith('@') || val.length < 2) {
+                userSearchDropdown.classList.remove('show');
+                userSearchDropdown.innerHTML = '';
+                return;
+            }
+
+            searchDebounceTimer = setTimeout(() => {
+                fetch(`/search-users/?q=${encodeURIComponent(val)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!data.success) return;
+
+                        if (!data.users || data.users.length === 0) {
+                            userSearchDropdown.innerHTML = '<div class="user-search-empty">No users found.</div>';
+                            userSearchDropdown.classList.add('show');
+                            return;
+                        }
+
+                        userSearchDropdown.innerHTML = data.users.map(u => `
+                            <a href="${u.profile_url}" class="user-search-item">
+                                <img src="${u.avatar_url}" alt="${u.username}" class="user-search-avatar">
+                                <div class="user-search-info">
+                                    <span class="user-search-username">@${u.username}</span>
+                                    ${u.full_name ? `<span class="user-search-fullname">${u.full_name}</span>` : ''}
+                                </div>
+                            </a>
+                        `).join('');
+                        userSearchDropdown.classList.add('show');
+                    })
+                    .catch(err => console.error('User search error:', err));
+            }, 150);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!navbarSearchInput.contains(e.target) && !userSearchDropdown.contains(e.target)) {
+                userSearchDropdown.classList.remove('show');
+            }
         });
     }
 });

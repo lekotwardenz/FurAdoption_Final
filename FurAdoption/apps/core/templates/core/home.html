@@ -13,24 +13,31 @@
     <nav class="navbar">
         <div class="navbar-left">
             <div class="logo-container">
-                <img src="{% static 'images/logo.png' %}" alt="Logo" class="logo-img">
+                <a href="{% url 'home' %}" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
+                    <img src="{% static 'images/logo.png' %}" alt="Logo" class="logo-img">
+                </a>
             </div>
             
-            <form method="GET" action="{% url 'home' %}" class="search-container">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input 
-                    type="text" 
-                    name="q" 
-                    value="{{ search_query|default:'' }}" 
-                    placeholder="Search posts, species, breeds, or users..." 
-                    style="border: none; background: transparent; outline: none; margin-left: 10px; width: 100%; font-size: 14px; color: #333;"
-                >
-                {% if search_query %}
-                <a href="{% url 'home' %}" title="Clear search" style="color: #888; text-decoration: none; margin-left: 6px;">
-                    <i class="fa-solid fa-xmark"></i>
-                </a>
-                {% endif %}
-            </form>
+            <div class="search-wrapper">
+                <form method="GET" action="{% url 'home' %}" class="search-container">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input 
+                        type="text" 
+                        id="navbarSearchInput"
+                        name="q" 
+                        value="{{ search_query|default:'' }}" 
+                        placeholder="Search posts or @username..." 
+                        autocomplete="off"
+                        style="border: none; background: transparent; outline: none; margin-left: 10px; width: 100%; font-size: 14px; color: #333;"
+                    >
+                    {% if search_query %}
+                    <a href="{% url 'home' %}" title="Clear search" style="color: #888; text-decoration: none; margin-left: 6px;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </a>
+                    {% endif %}
+                </form>
+                <div class="user-search-dropdown" id="userSearchDropdown"></div>
+            </div>
         </div>
 
         <div class="navbar-right">
@@ -130,13 +137,15 @@
                 <!-- Post Header Row -->
                 <div class="post-header">
                     <div class="post-author-info">
-                        <div class="profile-container">
-                            <img src="{{ post.user.profile.avatar_url }}" alt="Profile" class="profile-img">
-                        </div>
-                        <div class="author-details">
-                            <span class="author-name">{{ post.user.username }}</span>
-                            <span class="post-date">{{ post.created_at|date:"F j, Y" }}</span>
-                        </div>
+                        <a href="{% url 'profile' post.user.username %}" class="post-author-info" style="text-decoration: none; color: inherit;">
+                            <div class="profile-container">
+                                <img src="{{ post.user.profile.avatar_url }}" alt="Profile" class="profile-img">
+                            </div>
+                            <div class="author-details">
+                                <span class="author-name">{{ post.user.username }}</span>
+                                <span class="post-date">{{ post.created_at|date:"F j, Y" }}</span>
+                            </div>
+                        </a>
                     </div>
                     
                     <div style="display: flex; align-items: center; gap: 8px;">
@@ -191,10 +200,12 @@
                     <div class="comment-list" id="comment-list-{{ post.id }}">
                         {% for comment in post.comments.all %}
                         <div class="comment-item">
-                            <img src="{{ comment.user.profile.avatar_url }}" alt="Profile" class="comment-profile-img">
+                            <a href="{% url 'profile' comment.user.username %}">
+                                <img src="{{ comment.user.profile.avatar_url }}" alt="Profile" class="comment-profile-img">
+                            </a>
                             <div class="comment-content">
                                 <div class="comment-header">
-                                    <span class="comment-author">{{ comment.user.username }}</span>
+                                    <a href="{% url 'profile' comment.user.username %}" class="comment-author" style="text-decoration: none;">{{ comment.user.username }}</a>
                                     <span class="comment-date">{{ comment.created_at|date:"F j, Y" }}</span>
                                 </div>
                                 <p class="comment-text">{{ comment.content }}</p>
