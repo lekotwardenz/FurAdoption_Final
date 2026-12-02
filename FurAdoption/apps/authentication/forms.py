@@ -14,13 +14,16 @@ class CustomRegisterForm(UserCreationForm):
         fields = ['username', 'email', 'first_name', 'last_name']
 
 
-# --- Add this new form below your registration form ---
 class ProfileEditForm(forms.ModelForm):
+    profile_picture = forms.ImageField(
+        required=False,
+        widget=forms.FileInput(attrs={'class': 'form-file-input', 'accept': 'image/*'})
+    )
+
     class Meta:
         model = Profile
-        fields = ['full_name', 'bio', 'profile_picture']
+        fields = ['full_name', 'bio']
         widgets = {
-            'full_name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Full Name'}),
-            'bio': forms.Textarea(attrs={'class': 'form-textarea', 'placeholder': 'Tell us about yourself or your shelter...', 'rows': 3}),
-            'profile_picture': forms.FileInput(attrs={'class': 'form-file-input', 'accept': 'image/*'}),
+            'full_name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Your full name'}),
+            'bio': forms.Textarea(attrs={'class': 'form-textarea', 'rows': 4, 'placeholder': 'Tell others about yourself...'}),
         }

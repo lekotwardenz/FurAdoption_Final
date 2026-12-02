@@ -8,7 +8,7 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     full_name = models.CharField(max_length=100, blank=True, null=True)
     bio = models.TextField(blank=True, null=True)
-    profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True) 
+    profile_picture = models.URLField(max_length=500, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -17,12 +17,12 @@ class Profile(models.Model):
     @property
     def avatar_url(self):
         if self.profile_picture:
-            return self.profile_picture.url
+            return self.profile_picture
         display_name = self.full_name if self.full_name else self.user.username
         formatted_name = display_name.replace(' ', '+')
         return f"https://ui-avatars.com/api/?name={formatted_name}&background=random&color=fff&size=150"
-    
-    # Helper to safely get any user's avatar URL without crashing if profile is missing
+
+    @staticmethod
     def get_user_avatar(user):
         try:
             if hasattr(user, 'profile') and user.profile:

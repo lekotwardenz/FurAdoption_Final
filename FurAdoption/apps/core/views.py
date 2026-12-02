@@ -334,7 +334,35 @@ def edit_profile_view(request):
     if request.method == 'POST':
         form = ProfileEditForm(request.POST, request.FILES, instance=profile)
         if form.is_valid():
-            form.save()
+            updated_profile = form.save(commit=False)
+            uploaded_avatar = request.FILES.get('profile_picture')
+
+            if uploaded_avatar:
+                supabase = _get_supabase_client()
+                bucket_name = settings.SUPABASE_PROFILE_BUCKET
+
+                # Remove old avatar from Supabase Storage if replacing an existing uploaded photo
+                old_path = _extract_storage_path(profile.profile_picture, bucket_name)
+                if old_path:
+                    try:
+                        supabase.storage.from_(bucket_name).remove([old_path])
+                    except Exception:
+                        pass
+
+                ext = os.path.splitext(uploaded_avatar.name)[1].lower() or '.jpg'
+                storage_path = f"{request.user.id}/{uuid.uuid4().hex}{ext}"
+                file_bytes = uploaded_avatar.read()
+
+                supabase.storage.from_(bucket_name).upload(
+                    path=storage_path,
+                    file=file_bytes,
+                    file_options={"content-type": uploaded_avatar.content_type or "image/jpeg"}
+                )
+
+                public_url = supabase.storage.from_(bucket_name).get_public_url(storage_path)
+                updated_profile.profile_picture = public_url
+
+            updated_profile.save()
             return redirect('profile', username=request.user.username)
     else:
         form = ProfileEditForm(instance=profile)
@@ -343,7 +371,6 @@ def edit_profile_view(request):
         'form': form,
         'profile': profile
     })
-
 @login_required
 def get_notifications(request):
     notifs = (
