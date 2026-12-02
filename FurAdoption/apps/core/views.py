@@ -107,6 +107,7 @@ def add_comment(request, post_id):
 
 
 
+@login_required
 def home_view(request):
     query = request.GET.get('q', '').strip()
 
@@ -132,11 +133,9 @@ def home_view(request):
                 Q(tagged_animals__breed__icontains=query)
             ).distinct()
 
-    liked_post_ids = []
-    if request.user.is_authenticated:
-        liked_post_ids = list(
-            PostLike.objects.filter(user=request.user).values_list('post_id', flat=True)
-        )
+    liked_post_ids = list(
+        PostLike.objects.filter(user=request.user).values_list('post_id', flat=True)
+    )
 
     return render(request, 'core/home.html', {
         'posts': posts,
@@ -220,7 +219,7 @@ def delete_post(request, post_id):
 
     return JsonResponse({'success': False, 'message': 'Invalid request method.'}, status=405)
 
-
+@login_required
 def profile_view(request, username):
     profile_user = get_object_or_404(User, username=username)
     is_own_profile = request.user.is_authenticated and request.user == profile_user
@@ -379,6 +378,7 @@ def mark_notifications_read(request):
         return JsonResponse({'success': True, 'unread_count': 0})
     return JsonResponse({'success': False, 'message': 'Invalid request method.'}, status=405)
 
+@login_required
 def search_users(request):
     raw_query = request.GET.get('q', '').strip()
     prefix = raw_query[1:].strip() if raw_query.startswith('@') else raw_query
