@@ -568,5 +568,58 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    
+    // --- MULTI-PHOTO POST CAROUSEL LOGIC ---
+    function initPostCarousels() {
+        document.querySelectorAll('.post-carousel').forEach(carousel => {
+            if (carousel.dataset.carouselInit === 'true') return;
+            carousel.dataset.carouselInit = 'true';
+
+            const track = carousel.querySelector('.carousel-track');
+            const slides = carousel.querySelectorAll('.carousel-slide');
+            const prevBtn = carousel.querySelector('.carousel-prev');
+            const nextBtn = carousel.querySelector('.carousel-next');
+            const counter = carousel.querySelector('.carousel-counter');
+            const total = slides.length;
+            let currentIndex = 0;
+
+            function updateCarousel() {
+                if (track) {
+                    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+                }
+                if (counter) {
+                    counter.textContent = `${currentIndex + 1} / ${total}`;
+                }
+                if (prevBtn) {
+                    prevBtn.classList.toggle('at-edge', currentIndex === 0);
+                }
+                if (nextBtn) {
+                    nextBtn.classList.toggle('at-edge', currentIndex >= total - 1);
+                }
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (currentIndex > 0) {
+                        currentIndex--;
+                        updateCarousel();
+                    }
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (currentIndex < total - 1) {
+                        currentIndex++;
+                        updateCarousel();
+                    }
+                });
+            }
+
+            updateCarousel();
+        });
+    }
+
+    initPostCarousels();
 });

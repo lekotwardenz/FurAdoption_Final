@@ -170,11 +170,32 @@
                 </div>
 
                 <!-- Post Image (Displays the first uploaded image) -->
-                {% if post.photos.all %}
-                    <div class="post-media">
-                        <img src="{{ post.photos.first.image_url }}" alt="Post Photo">
-                    </div>
-                {% endif %}
+                {% with photos=post.photos.all|slice:":10" %}
+                    {% if photos|length == 1 %}
+                        <div class="post-media">
+                            <img src="{{ photos.0.image_url }}" alt="Post Photo">
+                        </div>
+                    {% elif photos|length > 1 %}
+                        <div class="post-media post-carousel" data-current-index="0" data-total="{{ photos|length }}">
+                            <div class="carousel-track">
+                                {% for photo in photos %}
+                                <div class="carousel-slide">
+                                    <img src="{{ photo.image_url }}" alt="Post Photo {{ forloop.counter }}">
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <button type="button" class="carousel-arrow carousel-prev at-edge" aria-label="Previous photo">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button type="button" class="carousel-arrow carousel-next" aria-label="Next photo">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+
+                            <div class="carousel-counter">1 / {{ photos|length }}</div>
+                        </div>
+                    {% endif %}
+                {% endwith %}
 
                 <!-- Post Interactions -->
                 <div class="post-actions" data-post-id="{{ post.id }}">
